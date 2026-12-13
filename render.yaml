@@ -1,0 +1,10 @@
+# Render blueprint — бесплатный worker, работает 24/7 (750 ч/мес)
+# Воркеры на Render НЕ засыпают (в отличие от веб-сервисов).
+services:
+  - type: worker
+    name: minecraft-bot
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: npm start
