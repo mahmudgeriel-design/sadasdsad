@@ -1,0 +1,11 @@
+# Fly.io (альтернатива Render). Внимание: у Fly бесплатного лимита нет —
+# тариф usage-based с небольшой бесплатной скидкой для новых аккаунтов.
+app = "minecraft-bot"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[machine]
+  size = "shared-cpu-1x"
+  memory = "256mb"
