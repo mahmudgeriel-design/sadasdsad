@@ -1,21 +1,20 @@
-# GitHub Actions — бесплатный 24/7 запуск БЕЗ банковской карты.
-# ВАЖНО: репозиторий должен быть ПУБЛИЧНЫМ — тогда минуты раннеров
-# не лимитированы (на приватных только 2000 мин/мес).
-#
-# Лимит одной джобы — 6 часов, поэтому бот запускается каждые 6 часов
-# и работает ~5ч50м (timeout 350m), затем джоба завершается и следующая
-# подхватывает через ~10 минут. Пароль берётся из секрета BOT_PASSWORD.
 name: minecraft-bot
 
 on:
-  schedule:
-    - cron: '0 */6 * * *'   # 00:00, 06:00, 12:00, 18:00 UTC
-  workflow_dispatch:          # ручной запуск из вкладки Actions
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: minecraft-bot
+  cancel-in-progress: false
 
 jobs:
   bot:
     runs-on: ubuntu-latest
-    timeout-minutes: 360      # макс. 6 часов на джобу
+    timeout-minutes: 360
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,6 +28,13 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Run bot
+        id: run_bot
         env:
           BOT_PASSWORD: ${{ secrets.BOT_PASSWORD }}
         run: timeout 350m node index.js
+
+      - name: Queue next run
+        if: always() && (steps.run_bot.outcome == 'failure' || steps.run_bot.outcome == 'success')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run bot.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
